@@ -40,6 +40,16 @@ assert(nnz(cgrph1.v2emat-cgrph2.v2emat) == 0);
 
 cgrph1 = balance(cgrph1);
 
+% test mean and ctr on pentagonal chunkgraph
+
+rmean = mean(cgrph1);
+rmean2 = sum(cgrph1.r(:,:).*cgrph1.wts(:).',2)/sum(cgrph1.wts(:));
+assert(norm(rmean-rmean2) < 1e-12,'mean does not match definition');
+
+rctr = ctr(cgrph1);
+rctr2 = (max(cgrph1)+min(cgrph1))/2;
+assert(norm(rctr-rctr2) < 1e-12,'ctr does not match definition');
+
 % a graph with two edges in the old format
 
 verts = [1 0 1; -1 0 1]; edge2verts = [-1 1 0; 0 -1 1];
@@ -131,6 +141,9 @@ cg = cg.reflect(pi/2);
 targs(1,:) = -targs(1,:);
 
 ids = chunkgraphinregion(cg,targs);
+
+
+idstrue = polygonids(cg,targs(1,:),targs(2,:));
 assert(nnz(ids(:)-idstrue(:)) == 0)
 
 % nested triangles
@@ -150,6 +163,7 @@ idstrue = polygonids(cg,xx,yy);
 
 assert(nnz(ids(:)-idstrue(:)) == 0)
 
+
 %% build a chunkgraph and refine 
 
 % adjacent triangles
@@ -163,7 +177,20 @@ nchs2 = [cg.echnks.nch];
 
 assert(all(2*nchs1 == nchs2))
 
-%% 
+% targfun refinement: use the same Helmholtz kernel function
+kern = @(s,t) chnk.helm2d.kern(0.5,s,t,'sgrad');
+src = []; src.r = cg.echnks(1).r(:,16) + 0.01 * cg.echnks(1).n(:,16);
+targfun = @(t) kern(src,t);
+refopts = []; refopts.targfun = targfun; refopts.targtol = 1e-10; refopts.lvlr = 'n';
+nchs1 = [cg.echnks.nch];
+cg2 = refine(cg, refopts);
+assert(sum([cg2.echnks.nch]) > sum(nchs1));
+
+% verify all chunks on all edges are resolved
+errs = chunk_fun_error(cg2, targfun(cg2));
+assert(all(errs(:) < 1e-10));
+
+%%
 
 verts = exp(1i*2*pi*(0:4)/5);
 verts = [real(verts);imag(verts)];

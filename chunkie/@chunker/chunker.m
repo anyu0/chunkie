@@ -43,6 +43,8 @@ classdef chunker
 %   obj = reverse(obj) - reverse chunk orientation
 %   rmin = min(obj) - minimum of coordinate values
 %   rmax = max(obj) - maximum of coordinate values
+%   rmean = mean(obj) - weighted average of coordinate values
+%   rctr = ctr(obj) - average of max(obj) and min(obj)
 %   wts = weights(obj) - scaled integration weights on curve
 %   obj.n = normals(obj) - recompute normal vectors
 %   onesmat = onesmat(obj) - matrix that corresponds to integration of a
@@ -70,6 +72,8 @@ classdef chunker
 %   [re,taue] = chunkends(obj,ich) - get the endpoints of chunks
 %   flag = flagnear(obj,pts,opts) - flag points near the boundary
 %   obj = obj.move(r0,r1,trotat,scale) - translate, rotate, etc
+%   du = arclengthder(chnkr,u) - returns arclength derivative of u along
+%              the boundary of the chunker
 
 
 % author: Travis Askham (askhamwhat@gmail.com)
@@ -353,6 +357,8 @@ classdef chunker
         obj = move(obj,r0,r1,trotat,scale)
         rmin = min(obj)
         rmax = max(obj)
+        rmean = mean(obj)
+        rctr = ctr(obj)
         whts = whts(obj)
         wts = weights(obj)
         rnorm = normals(obj)
@@ -380,6 +386,7 @@ classdef chunker
         obj = rotate(obj,theta,r0,r1)
         obj = reflect(obj,theta,r0,r1)
         du = arclengthder(obj,u)
+        err = chunk_fun_error(obj,fval)
     end
     methods(Static)
         obj = chunkerfunc(fcurve,varargin)

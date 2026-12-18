@@ -27,6 +27,15 @@ classdef kernel
 %         ('axissymhdiff', 'axissymhelmdiff', 'axissymhelm_diff') 
 %      'quasiperiodic helmholtz'                    's', 'd', 'sp', 'dp', 'c'
 %         ('helmquas', 'hq')                        'cp'
+%      'quasiperiodic laplace'                      's', 'd', 'sp', 'st'
+%         ('lapquas', 'lq')                         'hilb', 'hilbprime', 'dp'
+%      'quasiperiodic flexural wave'                's', 'd', 'sp',
+%         ('flexquas', 'fq')                        'clamped_plate_bcs',
+%                                                   'clamped_plate', ...
+%                                                   'free_plate_bcs',
+%                                                   'free_plate', ...
+%                                                   'supported_plate_bcs',
+%                                                   'supported_plate', ...
 %   The types may also be written in longer form, e.g. 'single', 'double',
 %   'sprime', 'combined', 'svelocity', 'spressure', 'straction',
 %   'dvelocity', 'dpressure', 'dtraction'.
@@ -109,6 +118,8 @@ classdef kernel
                       obj = kernel.stok2d(varargin{:});
                   case {'elasticity', 'elast', 'e'}
                       obj = kernel.elast2d(varargin{:});
+                  case {'elasticity_string', 'elast_str', 'e_str'}
+                      obj = kernel.elast2d_string(varargin{:});
                   case {'zeros', 'zero', 'z'}
                       obj = kernel.zeros(varargin{:});
                   case {'nans', 'nan'}
@@ -121,7 +132,11 @@ classdef kernel
                            'axissymhelmdiff', 'axissymhelm_diff'}
                       obj = kernel.axissymhelm2ddiff(varargin{:});   
                   case {'quasiperiodic helmholtz', 'helmquas', 'hq'}
-                      obj = kernel.helm2dquas(varargin{:});   
+                      obj = kernel.helm2dquas(varargin{:});
+                  case {'quasiperiodic laplace', 'lapquas', 'lq'}
+                      obj = kernel.lap2dquas(varargin{:});
+                  case {'quasiperiodic flexural wave', 'flexquas', 'fq'}
+                      obj = kernel.flex2dquas(varargin{:});
                   otherwise
                       error('Kernel ''%s'' not found.', kern);
               end
@@ -166,10 +181,13 @@ classdef kernel
         obj = helm2ddiff(varargin);
         obj = stok2d(varargin);
         obj = elast2d(varargin);
+        obj = elast2d_string(varargin);
         obj = axissymhelm2d(varargin);
         obj = axissymlap2d(varargin);
         obj = axissymhelm2ddiff(varargin);
         obj = helm2dquas(varargin);
+        obj = lap2dquas(varargin);
+        obj = flex2dquas(varargin);
         obj = zeros(varargin);
         obj = nans(varargin);
 
